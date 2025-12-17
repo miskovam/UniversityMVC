@@ -1,0 +1,54 @@
+﻿@model UniversityMVC.Models.Course
+
+@{
+    ViewData["Title"] = "Course Details";
+}
+
+<h4>Course</h4>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">Title</dt>
+    <dd class="col-sm-10">@Model.Title</dd>
+
+    <dt class="col-sm-2">Credits</dt>
+    <dd class="col-sm-10">@Model.Credits</dd>
+
+    <dt class="col-sm-2">Semester</dt>
+    <dd class="col-sm-10">@Model.Semester</dd>
+
+    <dt class="col-sm-2">Programme</dt>
+    <dd class="col-sm-10">@Model.Programme</dd>
+
+    <dt class="col-sm-2">Education Level</dt>
+    <dd class="col-sm-10">@Model.EducationLevel</dd>
+
+    <dt class="col-sm-2">First Teacher</dt>
+    <dd class="col-sm-10">
+        @if (Model.FirstTeacher != null)
+        {
+            @($"{Model.FirstTeacher.FirstName} {Model.FirstTeacher.LastName}")
+        }
+        else
+        {
+            <span class="text-muted">-</span>
+        }
+    </dd>
+
+    <dt class="col-sm-2">Second Teacher</dt>
+    <dd class="col-sm-10">
+        @if (Model.SecondTeacher != null)
+        {
+            @($"{Model.SecondTeacher.FirstName} {Model.SecondTeacher.LastName}")
+        }
+        else
+        {
+            <span class="text-muted">-</span>
+        }
+    </dd>
+</dl>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Back to List</a>
+</div>

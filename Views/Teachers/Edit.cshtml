@@ -1,0 +1,71 @@
+﻿@model UniversityMVC.Models.Teacher
+
+@{
+    ViewData["Title"] = "Edit Teacher";
+}
+
+<h4>Edit Teacher</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="PhotoPath" />
+
+            <div class="mb-3">
+                <label asp-for="FirstName" class="form-label"></label>
+                <input asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LastName" class="form-label"></label>
+                <input asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Degree" class="form-label"></label>
+                <input asp-for="Degree" class="form-control" />
+                <span asp-validation-for="Degree" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AcademicRank" class="form-label"></label>
+                <input asp-for="AcademicRank" class="form-control" />
+                <span asp-validation-for="AcademicRank" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="OfficeNumber" class="form-label"></label>
+                <input asp-for="OfficeNumber" class="form-control" />
+                <span asp-validation-for="OfficeNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HireDate" class="form-label"></label>
+                <input asp-for="HireDate" class="form-control" />
+                <span asp-validation-for="HireDate" class="text-danger"></span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.PhotoPath))
+            {
+                <div class="mb-3">
+                    <label class="form-label">Current photo</label><br />
+                    <img src="@Model.PhotoPath" class="img-thumbnail" style="max-width:180px;border-radius:10px;" />
+                </div>
+            }
+
+            <div class="mb-3">
+                <label class="form-label">New photo (optional)</label>
+                <input type="file" name="photo" class="form-control" accept="image/*" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">Back to List</a>
+        </form>
+    </div>
+</div>

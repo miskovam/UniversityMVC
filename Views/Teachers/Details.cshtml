@@ -1,0 +1,41 @@
+﻿@model UniversityMVC.Models.Teacher
+
+@{
+    ViewData["Title"] = "Teacher Details";
+}
+
+<h4>Teacher</h4>
+<hr />
+
+@if (!string.IsNullOrEmpty(Model.PhotoPath))
+{
+    <div class="mb-3">
+        <img src="@Model.PhotoPath" class="img-thumbnail" style="max-width:200px;border-radius:10px;" />
+    </div>
+}
+
+<dl class="row">
+    <dt class="col-sm-2">First Name</dt>
+    <dd class="col-sm-10">@Model.FirstName</dd>
+
+    <dt class="col-sm-2">Last Name</dt>
+    <dd class="col-sm-10">@Model.LastName</dd>
+
+    <dt class="col-sm-2">Degree</dt>
+    <dd class="col-sm-10">@Model.Degree</dd>
+
+    <dt class="col-sm-2">Rank</dt>
+    <dd class="col-sm-10">@Model.AcademicRank</dd>
+
+    <dt class="col-sm-2">Office</dt>
+    <dd class="col-sm-10">@Model.OfficeNumber</dd>
+
+    <dt class="col-sm-2">Hire Date</dt>
+    <dd class="col-sm-10">@Model.HireDate</dd>
+</dl>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Back to List</a>
+</div>
+

@@ -1,0 +1,45 @@
+﻿@model UniversityMVC.Models.Course
+
+@{
+    ViewData["Title"] = "Delete Course";
+}
+
+<h4 class="text-danger">Delete Course</h4>
+<hr />
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this course?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-2">Title</dt>
+    <dd class="col-sm-10">@Model.Title</dd>
+
+    <dt class="col-sm-2">Credits</dt>
+    <dd class="col-sm-10">@Model.Credits</dd>
+
+    <dt class="col-sm-2">Semester</dt>
+    <dd class="col-sm-10">@Model.Semester</dd>
+
+    <dt class="col-sm-2">Programme</dt>
+    <dd class="col-sm-10">@Model.Programme</dd>
+
+    <dt class="col-sm-2">Education Level</dt>
+    <dd class="col-sm-10">@Model.EducationLevel</dd>
+
+    <dt class="col-sm-2">First Teacher</dt>
+    <dd class="col-sm-10">
+        @(Model.FirstTeacher != null ? $"{Model.FirstTeacher.FirstName} {Model.FirstTeacher.LastName}" : "-")
+    </dd>
+
+    <dt class="col-sm-2">Second Teacher</dt>
+    <dd class="col-sm-10">
+        @(Model.SecondTeacher != null ? $"{Model.SecondTeacher.FirstName} {Model.SecondTeacher.LastName}" : "-")
+    </dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+</form>

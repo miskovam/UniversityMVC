@@ -1,0 +1,42 @@
+﻿@model UniversityMVC.Models.Teacher
+
+@{
+    ViewData["Title"] = "Delete Teacher";
+}
+
+<h4 class="text-danger">Delete Teacher</h4>
+<hr />
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this teacher?
+</div>
+
+@if (!string.IsNullOrEmpty(Model.PhotoPath))
+{
+    <div class="mb-3">
+        <img src="@Model.PhotoPath" class="img-thumbnail" style="max-width:200px;border-radius:10px;" />
+    </div>
+}
+
+<dl class="row">
+    <dt class="col-sm-2">Name</dt>
+    <dd class="col-sm-10">@Model.FirstName @Model.LastName</dd>
+
+    <dt class="col-sm-2">Degree</dt>
+    <dd class="col-sm-10">@Model.Degree</dd>
+
+    <dt class="col-sm-2">Rank</dt>
+    <dd class="col-sm-10">@Model.AcademicRank</dd>
+
+    <dt class="col-sm-2">Office</dt>
+    <dd class="col-sm-10">@Model.OfficeNumber</dd>
+
+    <dt class="col-sm-2">Hire Date</dt>
+    <dd class="col-sm-10">@Model.HireDate</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+</form>

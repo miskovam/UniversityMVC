@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container my-5">
+
+  
+    <div class="text-center mb-5">
+        <h1 class="fw-bold display-5 mb-3">University Management System</h1>
+        <span class="badge rounded-pill bg-light text-dark border mb-3">
+            ASP.NET Core MVC application for managing courses, students and teachers
+        </span>
+    </div>
+
+  
+    <div class="row align-items-center bg-white rounded-4 border shadow-sm p-4">
+
+       
+        <div class="col-md-6 text-center mb-4 mb-md-0">
+            <img src="~/images/hero.jpg"
+                 class="img-fluid home-illustration"
+                 style="max-height:380px"
+                 alt="Education illustration" />
+        </div>
+
+        
+        <div class="col-md-6">
+            <div class="row g-3">
+
+                <div class="col-12">
+                    <div class="card border h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">📚 Courses</h5>
+                            <p class="card-text text-muted">
+                                Manage university courses, teachers and student enrollments.
+                            </p>
+                            <a asp-controller="Courses"
+                               asp-action="Index"
+                               class="btn btn-outline-accent rounded-pill">
+                                View Courses
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="card border h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">🎓 Students</h5>
+                            <p class="card-text text-muted">
+                                Manage students, enrollment data and uploaded documents.
+                            </p>
+                            <a asp-controller="Students"
+                               asp-action="Index"
+                               class="btn btn-outline-accent rounded-pill">
+                                View Students
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="card border h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">👨‍🏫 Teachers</h5>
+                            <p class="card-text text-muted">
+                                Manage teachers, academic ranks and course assignments.
+                            </p>
+                            <a asp-controller="Teachers"
+                               asp-action="Index"
+                               class="btn btn-outline-accent rounded-pill">
+                                View Teachers
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+

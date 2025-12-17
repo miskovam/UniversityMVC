@@ -1,0 +1,89 @@
+﻿@model IEnumerable<UniversityMVC.Models.Student>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Students</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Create Student</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <input class="form-control" name="studentId"
+               value="@(ViewData["StudentIdFilter"])"
+               placeholder="Index..." />
+    </div>
+
+    <div class="col-md-4">
+        <input class="form-control" name="firstName"
+               value="@(ViewData["FirstNameFilter"])"
+               placeholder="First name..." />
+    </div>
+
+    <div class="col-md-4">
+        <input class="form-control" name="lastName"
+               value="@(ViewData["LastNameFilter"])"
+               placeholder="Last name..." />
+    </div>
+
+    <div class="col-md-1 d-grid">
+        <button class="btn btn-secondary" type="submit">Filter</button>
+    </div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th style="width:90px;">Photo</th>
+            <th>Index</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Enrollment</th>
+            <th>Semester</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.PhotoPath))
+                    {
+                        <img src="@item.PhotoPath"
+                             class="rounded"
+                             style="width:60px;height:60px;object-fit:cover;border:1px solid #e5e7eb;" />
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center rounded"
+                             style="width:60px;height:60px;border:1px solid #e5e7eb;background:#f9fafb;color:#6b7280;">
+                            -
+                        </div>
+                    }
+                </td>
+
+                <td>@item.StudentId</td>
+                <td>@item.FirstName</td>
+                <td>@item.LastName</td>
+                <td>@(item.EnrollmentDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                <td>@(item.CurrentSemester?.ToString() ?? "-")</td>
+
+                <td class="text-end">
+                    <a asp-action="Edit" asp-route-id="@item.Id"
+                       class="btn-pill btn-edit">Edit</a>
+
+                    <a asp-action="Details" asp-route-id="@item.Id"
+                       class="btn-pill btn-details">Details</a>
+
+                    <a asp-action="Delete" asp-route-id="@item.Id"
+                       class="btn-pill btn-delete">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
