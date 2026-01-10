@@ -1,0 +1,111 @@
+﻿@model IEnumerable<UniversityMVC.Models.Enrollment>
+
+@{
+    ViewData["Title"] = "My Courses";
+    var yearFilter = ViewData["YearFilter"];
+    var semesterFilter = ViewData["SemesterFilter"] as string;
+}
+
+<h1>My Courses</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-2">
+        <label class="form-label">Year</label>
+        <input type="number" name="year" class="form-control" value="@(yearFilter ?? "")" />
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">Semester</label>
+        <input type="text" name="semester" class="form-control"
+               value="@(semesterFilter ?? "")" placeholder="Winter/Summer" />
+    </div>
+
+    <div class="col-md-3 align-self-end">
+        <button type="submit" class="btn btn-outline-accent rounded-pill">Filter</button>
+        <a class="btn btn-delete rounded-pill" asp-controller="StudentPortal" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<table class="table table-striped table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Course</th>
+            <th>Year</th>
+            <th>Semester</th>
+            <th>Status</th>
+            <th>Points</th>
+            <th>Grade</th>
+            <th>Finish date</th>
+            <th style="width: 190px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            var isActive = e.FinishDate == null;
+            var totalPoints =
+            (e.ExamPoints ?? 0) +
+            (e.SeminarPoints ?? 0) +
+            (e.ProjectPoints ?? 0) +
+            (e.AdditionalPoints ?? 0);
+
+            <tr>
+                <td>
+                    <strong>@e.Course?.Title</strong>
+                </td>
+                <td>@e.Year</td>
+                <td>@e.Semester</td>
+                <td>
+                    @if (isActive)
+                    {
+                        <span class="badge btn-enroll">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge btn-delete">Finished</span>
+                    }
+                </td>
+                <td>
+                    <div>Exam: <strong>@(e.ExamPoints ?? 0)</strong></div>
+                    <div>Seminar: <strong>@(e.SeminarPoints ?? 0)</strong></div>
+                    <div>Project: <strong>@(e.ProjectPoints ?? 0)</strong></div>
+                    <div>Additional: <strong>@(e.AdditionalPoints ?? 0)</strong></div>
+                    <div>Total: <strong>@totalPoints</strong></div>
+                </td>
+                <td>@(e.Grade?.ToString() ?? "-")</td>
+                <td>@(e.FinishDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+
+                <td class="text-nowrap">
+                    <a class="btn-pill btn-details"
+                       asp-controller="StudentPortal"
+                       asp-action="Details"
+                       asp-route-id="@e.Id">
+                        Details
+                    </a>
+
+                    @if (isActive)
+                    {
+                        <a class="btn-pill btn-edit"
+                           asp-controller="StudentPortal"
+                           asp-action="EditLinks"
+                           asp-route-id="@e.Id">
+                            Edit links
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-muted small ms-2">Locked</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No enrollments found.
+    </div>
+}
+

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace UniversityMVC.Models
 {
@@ -27,6 +28,10 @@ namespace UniversityMVC.Models
 
         [StringLength(255)]
         public string? PhotoPath { get; set; }
+
+        [StringLength(450)]
+        public string? UserId { get; set; }
+        public IdentityUser? User { get; set; }
 
         public ICollection<Course> FirstTeacherCourses { get; set; } = new List<Course>();
         public ICollection<Course> SecondTeacherCourses { get; set; } = new List<Course>();

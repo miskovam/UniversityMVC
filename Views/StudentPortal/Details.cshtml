@@ -1,0 +1,103 @@
+﻿@model UniversityMVC.Models.Enrollment
+
+@{
+    ViewData["Title"] = "Enrollment Details";
+    var isActive = Model.FinishDate == null;
+
+    var totalPoints =
+        (Model.ExamPoints ?? 0) +
+        (Model.SeminarPoints ?? 0) +
+        (Model.ProjectPoints ?? 0) +
+        (Model.AdditionalPoints ?? 0);
+}
+
+<h1>Enrollment Details</h1>
+
+<div class="mb-3">
+    <h4>@Model.Course?.Title</h4>
+    <div class="text-muted">Year: @Model.Year | Semester: @Model.Semester</div>
+
+    @if (isActive)
+    {
+        <span class="badge btn-enroll">Active</span>
+    }
+    else
+    {
+        <span class="badge btn-delete">Finished</span>
+    }
+</div>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <h5>Points</h5>
+        <dl class="row">
+            <dt class="col-sm-5">ExamPoints</dt>
+            <dd class="col-sm-7">@((Model.ExamPoints ?? 0).ToString())</dd>
+
+            <dt class="col-sm-5">SeminarPoints</dt>
+            <dd class="col-sm-7">@((Model.SeminarPoints ?? 0).ToString())</dd>
+
+            <dt class="col-sm-5">ProjectPoints</dt>
+            <dd class="col-sm-7">@((Model.ProjectPoints ?? 0).ToString())</dd>
+
+            <dt class="col-sm-5">AdditionalPoints</dt>
+            <dd class="col-sm-7">@((Model.AdditionalPoints ?? 0).ToString())</dd>
+
+            <dt class="col-sm-5">Total</dt>
+            <dd class="col-sm-7"><strong>@totalPoints</strong></dd>
+        </dl>
+    </div>
+
+    <div class="col-md-6">
+        <h5>Status</h5>
+        <dl class="row">
+            <dt class="col-sm-5">Grade</dt>
+            <dd class="col-sm-7">@(Model.Grade?.ToString() ?? "-")</dd>
+
+            <dt class="col-sm-5">FinishDate</dt>
+            <dd class="col-sm-7">@((Model.FinishDate?.ToString("yyyy-MM-dd")) ?? "-")</dd>
+        </dl>
+    </div>
+</div>
+
+<hr />
+
+<h5>Links & seminar</h5>
+
+<dl class="row">
+    <dt class="col-sm-3">ProjectUrl</dt>
+    <dd class="col-sm-9">
+        @if (!string.IsNullOrWhiteSpace(Model.ProjectUrl))
+        {
+            <a href="@Model.ProjectUrl" target="_blank">@Model.ProjectUrl</a>
+        }
+        else
+        {
+            <span class="text-muted">-</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">SeminarFile</dt>
+    <dd class="col-sm-9">
+        @if (!string.IsNullOrWhiteSpace(Model.SeminarFilePath))
+        {
+            <a href="@Model.SeminarFilePath" target="_blank">Open uploaded file</a>
+        }
+        else
+        {
+            <span class="text-muted">No file uploaded</span>
+        }
+    </dd>
+</dl>
+
+<div class="mt-3">
+    <a class="btn-pill btn-edit" asp-action="Index">Back</a>
+
+    @if (isActive)
+    {
+        <a class="btn-pill btn-enroll" asp-action="EditLinks" asp-route-id="@Model.Id">Edit links</a>
+    }
+</div>
+

@@ -1,0 +1,153 @@
+﻿@model IEnumerable<UniversityMVC.Models.Enrollment>
+
+@{
+    ViewData["Title"] = "Course Enrollments";
+    var courseId = (int)ViewBag.CourseId;
+    var year = (int)ViewBag.Year;
+    var semester = (string)ViewBag.Semester;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Students</h2>
+        <div class="text-muted">Only active students can be graded/updated.</div>
+    </div>
+    <a asp-action="Index" class="btn-pill btn-edit">Back to My Courses</a>
+</div>
+
+<div class="card p-3 mb-3">
+    <form method="get" asp-action="Course" class="row g-2 align-items-end">
+        <input type="hidden" name="id" value="@courseId" />
+
+        <div class="col-md-3">
+            <label class="form-label">Year</label>
+            <input type="number" name="year" class="form-control" value="@year" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Semester</label>
+            <select name="semester" class="form-select">
+                <option value="Winter" selected="@(semester == "Winter")">Winter</option>
+                <option value="Summer" selected="@(semester == "Summer")">Summer</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn-pill btn-enroll">Apply</button>
+        </div>
+
+        <div class="col-md-3 text-muted small">
+            Showing: <strong>@year</strong> / <strong>@semester</strong>
+        </div>
+    </form>
+</div>
+
+<div class="card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="min-width:220px;">Student</th>
+                    <th style="width:110px;">Exam</th>
+                    <th style="width:110px;">Seminar</th>
+                    <th style="width:110px;">Project</th>
+                    <th style="width:110px;">Add</th>
+                    <th style="width:110px;">Grade</th>
+                    <th style="width:170px;">Finish</th>
+                    <th style="width:110px;" class="text-end">Save</th>
+                    <th style="min-width:240px;">Links (read only)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    var isActive = !e.FinishDate.HasValue;
+
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@e.Student.StudentId</div>
+                            <div class="text-muted">@e.Student.FirstName @e.Student.LastName</div>
+                            @if (!isActive)
+                            {
+                                <span class="badge btn-delete">Finished</span>
+                            }
+                        </td>
+
+                        <form asp-action="UpdateEnrollment" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@e.Id" />
+
+                        <td>
+                            <input name="examPoints" value="@e.ExamPoints"
+                                   class="form-control form-control-sm" @(isActive ? "" : "disabled") />
+                        </td>
+                        <td>
+                            <input name="seminarPoints" value="@e.SeminarPoints"
+                                   class="form-control form-control-sm" @(isActive ? "" : "disabled") />
+                        </td>
+                        <td>
+                            <input name="projectPoints" value="@e.ProjectPoints"
+                                   class="form-control form-control-sm" @(isActive ? "" : "disabled") />
+                        </td>
+                        <td>
+                            <input name="additionalPoints" value="@e.AdditionalPoints"
+                                   class="form-control form-control-sm" @(isActive ? "" : "disabled") />
+                        </td>
+                        <td>
+                            <input name="grade" value="@e.Grade"
+                                   class="form-control form-control-sm" @(isActive ? "" : "disabled") />
+                        </td>
+                        <td>
+                            <input type="date" name="finishDate"
+                                   class="form-control form-control-sm"
+                                   value="@(e.FinishDate.HasValue? e.FinishDate.Value.ToString("yyyy-MM-dd") : "")"
+                                   @(isActive ? "" : "disabled") />
+                        </td>
+
+                        <td class="text-end">
+                            @if (isActive)
+                            {
+                                <button type="submit" class="btn btn-outline-accent">Save</button>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
+                        </form>
+
+                        <td class="text-muted small">
+
+                            <div>
+                                ProjectUrl:
+                                @if (!string.IsNullOrWhiteSpace(e.ProjectUrl))
+                                {
+                                    <a href="@e.ProjectUrl" target="_blank">Open</a>
+                                }
+                                else
+                                {
+
+                                    <span>-</span>
+                                }
+                            </div>
+
+                            <div>
+                                SeminarFile:
+                                @if (!string.IsNullOrEmpty(e.SeminarFilePath))
+                                {
+                                    <a href="@e.SeminarFilePath" target="_blank">View/Download</a>
+                                }
+                                else
+                                {
+
+                                    <span>-</span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

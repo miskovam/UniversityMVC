@@ -1,0 +1,53 @@
+﻿@model UniversityMVC.Models.Enrollment
+
+@{
+    ViewData["Title"] = "Edit Links";
+    var isActive = Model.FinishDate == null;
+}
+
+<h1>Edit Links</h1>
+
+<div class="mb-2">
+    <h4>@Model.Course?.Title</h4>
+    <div class="text-muted">Year: @Model.Year | Semester: @Model.Semester</div>
+</div>
+
+@if (!isActive)
+{
+    <div class="alert alert-warning">
+        This enrollment is finished. Links are locked.
+    </div>
+
+    <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.Id">Back</a>
+}
+else
+{
+    <form asp-action="EditLinks" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label">ProjectUrl (GitHub)</label>
+            <input name="projectUrl" class="form-control" value="@Model.ProjectUrl" placeholder="https://github.com/..." />
+            <div class="form-text">Only you can edit this field.</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Upload seminar file (doc, docx, pdf)</label>
+            <input type="file" name="seminarFile" class="form-control" />
+            @if (!string.IsNullOrWhiteSpace(Model.SeminarFilePath))
+            {
+                <div class="form-text">
+                    Current file:
+                    <a href="@Model.SeminarFilePath" target="_blank">Open</a>
+                </div>
+            }
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn-pill btn-enroll">Save</button>
+            <a class="btn-pill btn-edit" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+}

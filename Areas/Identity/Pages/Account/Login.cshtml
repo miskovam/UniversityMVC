@@ -1,0 +1,108 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="auth-page">
+    <div class="container my-5">
+        <div class="auth-card">
+            <div class="auth-grid">
+
+                <!-- LEFT -->
+                <div class="auth-left">
+                    <img src="~/images/login.png" alt="Login illustration" />
+                    <h2>Welcome back 👋</h2>
+                    <p>Log in to access your university dashboard.</p>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="auth-right">
+                    <h3 class="mb-1">Log in</h3>
+                    <div class="auth-subtitle mb-4">Use your email and password to continue.</div>
+
+                    <form id="account" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label">Email</label>
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   autocomplete="username"
+                                   aria-required="true"
+                                   placeholder="name@example.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Password" class="form-label">Password</label>
+                            <input asp-for="Input.Password"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   aria-required="true"
+                                   placeholder="••••••••" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" asp-for="Input.RememberMe" />
+                                <label class="form-check-label" asp-for="Input.RememberMe">
+                                    @Html.DisplayNameFor(m => m.Input.RememberMe)
+                                </label>
+                            </div>
+
+                            <a id="forgot-password" class="auth-link small" asp-page="./ForgotPassword">
+                                Forgot password?
+                            </a>
+                        </div>
+
+                        <button id="login-submit" type="submit" class="auth-btn w-100">
+                            Log in
+                        </button>
+
+                        <div class="text-center small mt-3">
+                            Don’t have an account?
+                            <a class="auth-link" asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register</a>
+                        </div>
+
+                        <div class="text-center small mt-2">
+                            <a id="resend-confirmation" class="auth-link" asp-page="./ResendEmailConfirmation">
+                                Resend email confirmation
+                            </a>
+                        </div>
+                    </form>
+
+                    @*  *@
+                    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                    {
+                        <div class="auth-divider"><span>OR</span></div>
+
+                        <form id="external-account"
+                              asp-page="./ExternalLogin"
+                              asp-route-returnUrl="@Model.ReturnUrl"
+                              method="post">
+                            <div class="d-grid gap-2">
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <button type="submit"
+                                            class="btn btn-outline-secondary rounded-pill"
+                                            name="provider"
+                                            value="@provider.Name"
+                                            title="Log in using your @provider.DisplayName account">
+                                        Continue with @provider.DisplayName
+                                    </button>
+                                }
+                            </div>
+                        </form>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,4 +1,5 @@
 ﻿@model UniversityMVC.ViewModels.ManageEnrollmentsVM
+@using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
     ViewData["Title"] = "Manage Enrollments";
@@ -10,161 +11,166 @@
         <div class="text-muted">Course: <strong>@Model.Course.Title</strong></div>
     </div>
 
-    <a asp-action="Index" class="btn btn-secondary">Back to Courses</a>
+    <a asp-action="Index" class="btn-pill btn-edit">Back to Courses</a>
 </div>
 
+
 <div class="card p-3 mb-4">
-    <h5 class="mb-3">Add student</h5>
+    <h5 class="mb-3">Year / Semester</h5>
 
-    <form asp-action="AddStudentToCourse" method="post" class="row g-2 align-items-end">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="courseId" value="@Model.Course.Id" />
+    <form method="get" asp-action="ManageEnrollments" class="row g-2 align-items-end">
+        <input type="hidden" name="id" value="@Model.Course.Id" />
 
-        <div class="col-md-8">
-            <label class="form-label">Student</label>
-            <select class="form-select" name="selectedStudentId" required>
-                <option value="">-- Select student --</option>
-                @foreach (var s in Model.AvailableStudents)
-                {
-                    <option value="@s.Id">@s.StudentId - @s.FirstName @s.LastName</option>
-                }
+        <div class="col-md-3">
+            <label class="form-label">Year</label>
+            <input type="number" name="year" class="form-control" value="@Model.Year" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Semester</label>
+            <select name="semester" class="form-select">
+                <option value="Winter" selected="@(Model.Semester == "Winter")">Winter</option>
+                <option value="Summer" selected="@(Model.Semester == "Summer")">Summer</option>
             </select>
         </div>
 
-        <div class="col-md-4 d-grid">
-            <button type="submit" class="btn btn-primary">+ Add student</button>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn-pill btn-enroll">Apply</button>
         </div>
+
+        <div class="col-md-3 text-muted small">
+            Showing enrollments for <strong>@Model.Year</strong> / <strong>@Model.Semester</strong>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3 mb-4">
+    <h5 class="mb-3">Enroll students (bulk)</h5>
+
+    @if (Model.AvailableStudents.Count == 0)
+    {
+        <div class="text-muted">No available students to enroll for this year/semester.</div>
+    }
+    else
+    {
+        <form asp-action="AddStudentsToCourse" method="post" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="courseId" value="@Model.Course.Id" />
+            <input type="hidden" name="year" value="@Model.Year" />
+            <input type="hidden" name="semester" value="@Model.Semester" />
+
+            <div class="col-md-9">
+                <label class="form-label">Select students (you can pick multiple)</label>
+                <select class="form-select" name="selectedStudentIds" multiple size="6">
+                    @foreach (var s in Model.AvailableStudents)
+                    {
+                        <option value="@s.Id">@s.StudentId - @s.FirstName @s.LastName</option>
+                    }
+                </select>
+                <div class="form-text">Hold Ctrl (Windows) / Cmd (Mac) to select multiple.</div>
+            </div>
+
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn-pill btn-enroll">Enroll Selected</button>
+            </div>
+        </form>
+    }
+</div>
+
+<div class="card p-3 mb-4">
+    <h5 class="mb-3">Deactivate students (bulk)</h5>
+
+    <form asp-action="DeactivateEnrollments" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="courseId" value="@Model.Course.Id" />
+        <input type="hidden" name="year" value="@Model.Year" />
+        <input type="hidden" name="semester" value="@Model.Semester" />
+
+        <div class="col-md-4">
+            <label class="form-label">Finish date</label>
+            <input type="date" name="bulkFinishDate" class="form-control" required />
+        </div>
+
+        <div class="col-md-8">
+            <div class="text-muted small">
+                Select enrollments below (checkboxes), then set a finish date to deactivate them.
+            </div>
+        </div>
+
+        <div class="col-12 d-grid mt-2">
+            <button type="submit" class="btn-pill btn-delete">Deactivate Selected</button>
+        </div>
+
+        <input type="hidden" id="selectedEnrollmentIdsHidden" name="selectedEnrollmentIds" value="" />
     </form>
 </div>
 
 <div class="card p-0">
     <div class="p-3 border-bottom">
-        <h5 class="mb-0">Enrolled students</h5>
-        <small class="text-muted">Edit points/links, upload seminar file, or remove enrollment.</small>
+        <h5 class="mb-0">Enrollments</h5>
+        <small class="text-muted">
+            Admin can view everything. Points/grade normally should be edited by Professor; URLs/file by Student (phase 2).
+        </small>
     </div>
 
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
+                    <th style="width:48px;">Sel</th>
                     <th style="min-width:220px;">Student</th>
-                    <th style="min-width:680px;">Points / Links / Finish</th>
-                    <th style="min-width:320px;">Seminar File</th>
-                    <th style="width:120px;" class="text-end">Actions</th>
+                    <th style="min-width:180px;">Status</th>
+                    <th style="min-width:520px;">Info</th>
                 </tr>
             </thead>
 
             <tbody>
                 @foreach (var e in Model.Enrollments)
                 {
+                    var isActive = !e.FinishDate.HasValue;
                     <tr>
+                        <td>
+                            <input class="form-check-input enroll-check"
+                                   type="checkbox"
+                                   value="@e.Id"
+                                   @(isActive ? "" : "disabled") />
+                        </td>
+
                         <td>
                             <div class="fw-semibold">@e.Student.StudentId</div>
                             <div class="text-muted">@e.Student.FirstName @e.Student.LastName</div>
                         </td>
 
                         <td>
-                            <form asp-action="UpdateEnrollment" method="post" class="row g-2">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="enrollmentId" value="@e.Id" />
-                                <input type="hidden" name="courseId" value="@Model.Course.Id" />
-
-                                <div class="col-auto">
-                                    <label class="form-label small text-muted mb-1">Exam</label>
-                                    <input class="form-control form-control-sm" style="width:85px"
-                                           name="examPoints" value="@e.ExamPoints" />
-                                </div>
-
-                                <div class="col-auto">
-                                    <label class="form-label small text-muted mb-1">Seminar</label>
-                                    <input class="form-control form-control-sm" style="width:85px"
-                                           name="seminarPoints" value="@e.SeminarPoints" />
-                                </div>
-
-                                <div class="col-auto">
-                                    <label class="form-label small text-muted mb-1">Project</label>
-                                    <input class="form-control form-control-sm" style="width:85px"
-                                           name="projectPoints" value="@e.ProjectPoints" />
-                                </div>
-
-                                <div class="col-auto">
-                                    <label class="form-label small text-muted mb-1">Add</label>
-                                    <input class="form-control form-control-sm" style="width:85px"
-                                           name="additionalPoints" value="@e.AdditionalPoints" />
-                                </div>
-
-                                <div class="col-auto">
-                                    <label class="form-label small text-muted mb-1">Grade</label>
-                                    <input class="form-control form-control-sm" style="width:85px"
-                                           name="grade" value="@e.Grade" />
-                                </div>
-
-                                <div class="col-md-4">
-                                    <label class="form-label small text-muted mb-1">Seminar URL</label>
-                                    <input class="form-control form-control-sm"
-                                           name="seminarUrl" value="@e.SeminarUrl" placeholder="https://..." />
-                                </div>
-
-                                <div class="col-md-4">
-                                    <label class="form-label small text-muted mb-1">Project URL</label>
-                                    <input class="form-control form-control-sm"
-                                           name="projectUrl" value="@e.ProjectUrl" placeholder="https://..." />
-                                </div>
-
-                                <div class="col-auto">
-                                    <label class="form-label small text-muted mb-1">Finish</label>
-                                    <input class="form-control form-control-sm" style="width:150px"
-                                           type="date" name="finishDate"
-                                           value="@(e.FinishDate.HasValue? e.FinishDate.Value.ToString("yyyy-MM-dd") : "")" />
-                                </div>
-
-                                <div class="col-auto d-flex align-items-end">
-                                    <button class="btn btn-sm btn-success">Save</button>
-                                </div>
-                            </form>
-                        </td>
-
-                        <td>
-                            @if (!string.IsNullOrEmpty(e.SeminarFilePath))
+                            @if (isActive)
                             {
-                                <div class="d-flex gap-2 align-items-center">
-                                    <a class="btn-pill btn-details" href="@e.SeminarFilePath" target="_blank">
-                                        View / Download
-                                    </a>
-                                    <span class="text-muted small">Uploaded</span>
-                                </div>
+                                <span class="badge btn-enroll">Active</span>
                             }
                             else
                             {
-                                <form asp-action="UploadSeminar"
-                                      method="post"
-                                      enctype="multipart/form-data"
-                                      class="d-flex gap-2 align-items-center flex-wrap">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="enrollmentId" value="@e.Id" />
-                                    <input type="hidden" name="courseId" value="@Model.Course.Id" />
-
-                                    <input type="file"
-                                           name="seminarFile"
-                                           class="form-control form-control-sm"
-                                           style="max-width:220px"
-                                           accept=".pdf,.doc,.docx"
-                                           required />
-
-                                    <button type="submit" class="btn-pill btn-upload">Upload</button>
-
-                                    <span class="text-muted small">(.pdf .doc .docx)</span>
-                                </form>
+                                <span class="badge btn-delete">Finished</span>
+                                <div class="text-muted small">@e.FinishDate?.ToString("yyyy-MM-dd")</div>
                             }
                         </td>
 
-                        <td class="text-end">
-                            <form asp-action="RemoveEnrollment" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="enrollmentId" value="@e.Id" />
-                                <input type="hidden" name="courseId" value="@Model.Course.Id" />
-                                <button type="submit" class="btn-pill btn-delete">Remove</button>
-                            </form>
+                        <td class="text-muted small">
+                            <div>Points: Exam=@e.ExamPoints, Seminar=@e.SeminarPoints, Project=@e.ProjectPoints, Add=@e.AdditionalPoints</div>
+                            <div>Grade: @e.Grade</div>
+                            <div>SeminarUrl: @e.SeminarUrl</div>
+                            <div>ProjectUrl: @e.ProjectUrl</div>
+                            <div>
+                                SeminarFile:
+                                @if (!string.IsNullOrEmpty(e.SeminarFilePath))
+                                {
+                                    <a href="@e.SeminarFilePath" target="_blank">View/Download</a>
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </div>
                         </td>
                     </tr>
                 }
@@ -172,3 +178,21 @@
         </table>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // collect selected checkboxes into hidden input for BulkFinish
+        function updateSelectedEnrollments() {
+            const ids = Array.from(document.querySelectorAll('.enroll-check:checked'))
+                .map(cb => cb.value);
+            document.getElementById('selectedEnrollmentIdsHidden').value = ids.join(',');
+        }
+
+        document.querySelectorAll('.enroll-check').forEach(cb => {
+            cb.addEventListener('change', updateSelectedEnrollments);
+        });
+
+        updateSelectedEnrollments();
+    </script>
+}
+

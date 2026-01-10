@@ -1,5 +1,6 @@
-using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 using UniversityMVC.Models;
 
 namespace UniversityMVC.Controllers
@@ -13,10 +14,14 @@ namespace UniversityMVC.Controllers
             _logger = logger;
         }
 
+        [AllowAnonymous]
         public IActionResult Index()
         {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Dashboard");
             return View();
         }
+        [AllowAnonymous]
 
         public IActionResult Privacy()
         {

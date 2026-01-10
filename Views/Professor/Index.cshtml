@@ -1,0 +1,48 @@
+﻿@model IEnumerable<UniversityMVC.Models.Course>
+
+@{
+    ViewData["Title"] = "My Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">My Courses</h2>
+        <div class="text-muted">Courses where you are assigned as first or second teacher.</div>
+    </div>
+</div>
+
+<div class="card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th style="width:120px;">Credits</th>
+                    <th style="width:140px;">Semester</th>
+                    <th style="width:160px;">Programme</th>
+                    <th style="width:160px;">Education</th>
+                    <th style="width:160px;" class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Title</td>
+                        <td>@c.Credits</td>
+                        <td>@c.Semester</td>
+                        <td>@c.Programme</td>
+                        <td>@c.EducationLevel</td>
+                        <td class="text-end">
+                            <a class="btn-pill btn-enroll"
+                               asp-action="Course"
+                               asp-route-id="@c.Id">
+                                View Students
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

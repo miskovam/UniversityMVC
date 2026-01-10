@@ -15,7 +15,7 @@ namespace UniversityMVC.Models
         [StringLength(10)]
         public string? Semester { get; set; }
 
-        public int? Year { get; set; }
+        public int Year { get; set; }
         public int? Grade { get; set; }
 
         [StringLength(255)]

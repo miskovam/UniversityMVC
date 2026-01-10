@@ -1,9 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using UniversityMVC.Models;
 
 namespace UniversityMVC.Data
 {
-    public class UniversityMVCContext : DbContext
+    public class UniversityMVCContext : IdentityDbContext<IdentityUser>
     {
         public UniversityMVCContext(DbContextOptions<UniversityMVCContext> options)
             : base(options)
@@ -36,7 +38,7 @@ namespace UniversityMVC.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Enrollment>()
-                .HasIndex(e => new { e.CourseId, e.StudentId })
+                .HasIndex(e => new { e.CourseId, e.StudentId, e.Year, e.Semester })
                 .IsUnique();
         }
     }

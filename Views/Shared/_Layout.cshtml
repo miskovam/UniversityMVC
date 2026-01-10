@@ -21,27 +21,62 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav ms-auto gap-2">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Courses" asp-action="Index">Courses</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Students" asp-action="Index">Students</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Teachers" asp-action="Index">Teachers</a>
-                        </li>
+                    <ul class="navbar-nav ms-auto gap-2 align-items-lg-center">
+
+                        @* Ако не е најавен: покажи само Login/Register *@
+                        @if (!(User?.Identity?.IsAuthenticated ?? false))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Register</a>
+                            </li>
+                        }
+                        else
+                        {
+                            @* ADMIN NAV *@
+                            if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Courses" asp-action="Index">Courses</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Students" asp-action="Index">Students</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Teachers" asp-action="Index">Teachers</a>
+                                </li>
+                            }
+                            @* PROFESSOR NAV *@
+                            else if (User.IsInRole("Professor"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Professor" asp-action="Index">My Courses</a>
+                                </li>
+                            }
+                            @* STUDENT NAV *@
+                            else if (User.IsInRole("Student"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="StudentPortal" asp-action="Index">My Courses</a>
+                                </li>
+                            }
+
+                            @await Html.PartialAsync("_LoginPartial")
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
-
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
+
     <footer class="border-top text-muted mt-5">
         <div class="container text-center py-3">
             © 2025 – UniversityMVC | ASP.NET Core MVC
@@ -53,4 +88,4 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html>
+</html> 
